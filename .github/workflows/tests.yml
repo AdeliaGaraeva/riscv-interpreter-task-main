@@ -7,7 +7,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -23,7 +23,11 @@ jobs:
             binutils-riscv64-unknown-elf
 
       - name: Build interpreter
-        run: make -C risk_v_interpreter
+        run: |
+          g++ -std=c++17 -O2 -I risk_v_interpreter/includes \
+            risk_v_interpreter/src/*.cpp -o risk_v_interpreter/interpreter
 
       - name: Run tests
-        run: make test INTERPRETER=./risk_v_interpreter/interpreter
+        run: |
+          make clean
+          make test INTERPRETER=./risk_v_interpreter/interpreter

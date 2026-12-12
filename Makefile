@@ -73,28 +73,32 @@ clean:
 # Run all tests
 test: all
 	@echo "Running tests..."
-	@for c_src in $(C_SOURCES); do \
+	@interpreter_absolute=$$(realpath -- "$(INTERPRETER)") || exit 1; \
+	is_failed=0; \
+	for c_src in $(C_SOURCES); do \
 		test_name=$$(basename $${c_src%.c}); \
 		test_dir=$$(dirname $$c_src); \
 		test_exe=$(BIN_DIR)/$${c_src%.c}; \
 		test_runner=$(BIN_DIR)/$$test_dir/runner.sh; \
-		interpreter_absolute=$$(realpath $$INTERPRETER);\
 		echo "--- $$test_name ---"; \
 		if [ -f "$$test_runner" ]; then \
 			(cd $$(dirname $$test_runner) && ./$$(basename $$test_runner) "$$interpreter_absolute"); \
 		else \
-			$$INTERPRETER "$$test_exe"; \
+			"$$interpreter_absolute" "$$test_exe"; \
 		fi; \
 		if [ $$? -ne 0 ]; then \
 			echo "FAIL: $$test_name"; \
 			is_failed=1; \
-# 			exit 1; \
 		else \
 			echo "PASS: $$test_name"; \
 		fi; \
 		echo ""; \
 	done; \
-	[ $$is_failed ] && echo "Some tests failed..." || echo "All tests passed!!!"
+	if [ "$$is_failed" -ne 0 ]; then \
+		echo "Some tests failed..."; \
+		exit 1; \
+	fi; \
+	echo "All tests passed!!!"
 
 debug-flags:
 	@echo "Directory flags configuration:"
